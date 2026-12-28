@@ -1,0 +1,20 @@
+format_version: "13"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: other
+workflows:
+  primary:
+    steps:
+    - git-clone@8: {}
+    - script@1:
+        inputs:
+        - content: |-
+            set -ex
+            cd "$BITRISE_SOURCE_DIR"
+            unzip -o project.zip
+            cd project
+            curl -fsSL -o app/src/main/assets/jsmediatags.min.js https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js
+            curl -fsSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+            unzip -q -o /tmp/gradle.zip -d /tmp
+            /tmp/gradle-8.7/bin/gradle assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$BITRISE_DEPLOY_DIR/PitchPlayer.apk"
+    - deploy-to-bitrise-io@2: {}
